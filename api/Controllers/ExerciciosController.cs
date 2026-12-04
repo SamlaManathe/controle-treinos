@@ -1,0 +1,171 @@
+using System.ComponentModel.DataAnnotations;
+using api.Dtos;
+using api.Services;
+using api.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace api.Controllers;
+
+[ApiController]
+[Authorize]
+[Route("api/exercicios")]
+public class ExerciciosController : ControllerBase
+{
+    private readonly ExercicioService _exercicioService;
+    private readonly IUsuariaAutenticadaService _usuariaAutenticadaService;
+
+    public ExerciciosController(
+        ExercicioService exercicioService,
+        IUsuariaAutenticadaService usuariaAutenticadaService)
+    {
+        _exercicioService = exercicioService;
+        _usuariaAutenticadaService = usuariaAutenticadaService;
+    }
+
+    [HttpPost]
+    [ProducesResponseType(typeof(ExercicioRespostaDTO), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<ExercicioRespostaDTO>> Criar(
+        [FromBody] CriarExercicioDTO dto,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            int usuariaId = _usuariaAutenticadaService.ObterId();
+            var exercicio = await _exercicioService.CriarAsync(
+                dto, usuariaId, cancellationToken);
+
+            return StatusCode(StatusCodes.Status201Created, exercicio);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized();
+        }
+        catch (ValidationException exception)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Dados do exercício inválidos",
+                detail: exception.Message);
+        }
+    }
+
+        [HttpGet]
+    [ProducesResponseType(typeof(List<ExercicioRespostaDTO>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<List<ExercicioRespostaDTO>>> Listar(
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            int usuariaId = _usuariaAutenticadaService.ObterId();
+            var exercicios = await _exercicioService.ListarAsync(
+                usuariaId, cancellationToken);
+
+            return Ok(exercicios);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized();
+        }
+    }
+
+        [HttpGet("{id:int}")]
+    [ProducesResponseType(typeof(ExercicioRespostaDTO), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ExercicioRespostaDTO>> BuscarPorId(
+        [FromRoute] int id,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            int usuariaId = _usuariaAutenticadaService.ObterId();
+            var exercicio = await _exercicioService.BuscarPorIdAsync(
+                id, usuariaId, cancellationToken);
+
+            if (exercicio is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(exercicio);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized();
+        }
+    }
+
+        [HttpPut("{id:int}")]
+    [ProducesResponseType(typeof(ExercicioRespostaDTO), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ExercicioRespostaDTO>> Editar(
+        [FromRoute] int id,
+        [FromBody] AtualizarExercicioDTO dto,
+        CancellationToken cancellationToken)
+    {
+
+        try
+        {
+            int usuariaId = _usuariaAutenticadaService.ObterId();
+            var exercicio = await _exercicioService.EditarAsync(
+                id, usuariaId, dto, cancellationToken);
+
+            if (exercicio is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(exercicio);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized();
+        }
+        catch (ValidationException exception)
+        {
+            return Problem(
+            statusCode: StatusCodes.Status400BadRequest,
+            title: "Dados do exercício inválidos",
+            detail: exception.Message);
+        }
+    }
+
+        [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Excluir(
+        [FromRoute] int id,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            int usuariaId = _usuariaAutenticadaService.ObterId();
+            var resultado = await _exercicioService.ExcluirAsync(
+                id, usuariaId, cancellationToken);
+
+            return resultado switch
+            {
+                ResultadoExclusaoExercicio.Excluido => NoContent(),
+                ResultadoExclusaoExercicio.NaoEncontrado => NotFound(),
+                ResultadoExclusaoExercicio.VinculadoATreino => Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Exercício em uso",
+                    detail: "Este exercício está vinculado a um treino."),
+                _ => throw new InvalidOperationException(
+                    "Resultado de exclusão desconhecido.")
+            };
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized();
+        }
+    }
+}
