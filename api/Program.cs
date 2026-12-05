@@ -55,6 +55,8 @@ builder.Services.AddScoped<IUsuariaRepository, UsuariaRepository>();
 builder.Services.AddScoped<IUsuariaService, UsuariaService>();
 builder.Services.AddScoped<TreinoRepository>();
 builder.Services.AddScoped<TreinoService>();
+builder.Services.AddScoped<SessaoRepository>();
+builder.Services.AddScoped<SessaoService>();
 builder.Services.AddControllers();
 
 // Configuração da autenticação e validação dos tokens JWT
