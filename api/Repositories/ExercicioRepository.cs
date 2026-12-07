@@ -44,7 +44,34 @@ public class ExercicioRepository
                 && exercicio.UsuariaId == usuariaId,
                 cancellationToken);
     }
+    public async Task<(decimal CargaReal, DateTime DataRegistro)?> BuscarMaiorCargaAsync(
+       int exercicioId,
+       int usuariaId,
+       CancellationToken cancellationToken)
+    {
+       var registro = await _context.RegistrosSerie
+        .AsNoTracking()
+        .Where(item => item.SerieTreino.ExercicioId == exercicioId
+            && item.SerieTreino.Exercicio.UsuariaId == usuariaId
+            && item.Sessao.Treino.UsuariaId == usuariaId
+            && item.CargaReal.HasValue
+            && item.RepeticoesReal.HasValue)
+        .OrderByDescending(item => item.CargaReal)
+        .ThenByDescending(item => item.Sessao.DataRealizacao)
+        .Select(item => new
+        {
+            CargaReal = item.CargaReal!.Value,
+            DataRegistro = item.Sessao.DataRealizacao
+        })
+        .FirstOrDefaultAsync(cancellationToken);
 
+        if (registro is null)
+        {
+           return null;
+        }
+
+        return (registro.CargaReal, registro.DataRegistro);
+    }
     public async Task<bool> AtualizarAsync(
         int exercicioId,
         int usuariaId,

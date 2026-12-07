@@ -99,7 +99,39 @@ public class ExerciciosController : ControllerBase
         }
     }
 
-        [HttpPut("{id:int}")]
+    [HttpGet("{id:int}/maior-carga")]
+    [ProducesResponseType(typeof(MaiorCargaRespostaDTO), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<MaiorCargaRespostaDTO>> ConsultarMaiorCarga(
+        [FromRoute] int id,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            int usuariaId = _usuariaAutenticadaService.ObterId();
+
+            var (situacao, dados) = await _exercicioService.ConsultarMaiorCargaAsync(
+                id, usuariaId, cancellationToken);
+
+            return situacao switch
+            {
+                SituacaoMaiorCarga.Encontrada when dados is not null => Ok(dados),
+                SituacaoMaiorCarga.SemRegistros => Problem(
+                    statusCode: StatusCodes.Status404NotFound,
+                    title: "Ainda não há cargas registradas para este exercício."),
+                SituacaoMaiorCarga.ExercicioIndisponivel => NotFound(),
+                _ => throw new InvalidOperationException(
+                    "Resultado inesperado na consulta da maior carga.")
+            };
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized();
+        }
+    }
+
+    [HttpPut("{id:int}")]
     [ProducesResponseType(typeof(ExercicioRespostaDTO), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
