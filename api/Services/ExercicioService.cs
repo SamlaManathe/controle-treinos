@@ -74,6 +74,41 @@ public class ExercicioService
         return ParaResposta(exercicio);
     }
 
+    public async Task<(SituacaoMaiorCarga Situacao, MaiorCargaRespostaDTO? Dados)>
+    ConsultarMaiorCargaAsync(
+        int exercicioId,
+        int usuariaId,
+        CancellationToken cancellationToken)
+   {
+    var exercicio = await _repository.BuscarPorIdEUsuariaAsync(
+        exercicioId, usuariaId, cancellationToken);
+
+    if (exercicio is null)
+    {
+        return (SituacaoMaiorCarga.ExercicioIndisponivel, null);
+    }
+
+    var maiorCarga = await _repository.BuscarMaiorCargaAsync(
+        exercicioId, usuariaId, cancellationToken);
+
+    if (maiorCarga is null)
+    {
+        return (SituacaoMaiorCarga.SemRegistros, null);
+    }
+
+    var (cargaReal, dataRegistro) = maiorCarga.Value;
+
+    var resposta = new MaiorCargaRespostaDTO
+    {
+        ExercicioId = exercicio.Id,
+        NomeExercicio = exercicio.Nome,
+        MaiorCarga = cargaReal,
+        DataRegistro = DateTime.SpecifyKind(dataRegistro, DateTimeKind.Utc)
+    };
+
+    return (SituacaoMaiorCarga.Encontrada, resposta);
+    }
+
     public async Task<ExercicioRespostaDTO?> EditarAsync(
         int exercicioId,
         int usuariaId,
@@ -87,7 +122,7 @@ public class ExercicioService
 
         if (!atualizado)
         {
-        return null;
+           return null;
         }
 
         return new ExercicioRespostaDTO
@@ -96,7 +131,7 @@ public class ExercicioService
         Nome = nome,
         GrupoMuscular = grupoMuscular
     };
-}
+    }
 
     public async Task<ResultadoExclusaoExercicio> ExcluirAsync(
         int exercicioId,
@@ -151,4 +186,11 @@ public enum ResultadoExclusaoExercicio
     Excluido,
     NaoEncontrado,
     VinculadoATreino
+}
+
+public enum SituacaoMaiorCarga
+{
+    ExercicioIndisponivel,
+    SemRegistros,
+    Encontrada
 }
