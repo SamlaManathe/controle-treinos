@@ -88,4 +88,14 @@ public class SessaoRepository
             .OrderByDescending(sessao => sessao.DataRealizacao)
             .ToListAsync(cancellationToken);
     }
+    public Task<List<Sessao>> ListarPorPeriodoAsync(
+        int usuariaId, DateTime inicio, DateTime fimExclusivo,
+        CancellationToken cancellationToken)
+    {
+        return _context.Sessoes.AsNoTracking()
+            .Where(s => s.Treino.UsuariaId == usuariaId
+                && s.DataRealizacao >= inicio && s.DataRealizacao < fimExclusivo)
+            .Include(s => s.Registros)
+            .ToListAsync(cancellationToken);
+    }
 }
