@@ -1,0 +1,47 @@
+
+# ARQUIVOS GERADOS PELO .NET
+
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+publish/
+
+# CONFIGURAÇÕES DO VS CODE
+
+.vscode/
+
+# ARQUIVOS TEMPORÁRIOS E LOGS
+
+*.tmp
+*.temp
+*.log
+*.cache
+
+# CONFIGURAÇÕES LOCAIS E INFORMAÇÕES SENSÍVEIS
+
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.Secrets.json
+
+# CERTIFICADOS E CHAVES
+
+*.pfx
+*.p12
+*.key
+*.pem
+
+# BANCO DE DADOS SQLITE
+
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+
+# SISTEMA OPERACIONAL
+
+.DS_Store
+Thumbs.db
+desktop.ini

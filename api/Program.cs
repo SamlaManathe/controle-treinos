@@ -14,7 +14,8 @@ using api.Services.Interfaces;
 var builder = WebApplication.CreateBuilder(args);
 
 // Carrega as configurações do arquivo e permite acessar a chave JWT
-builder.Configuration.AddJsonFile("appsettings.Secrets.json", optional: false, reloadOnChange: false);
+builder.Configuration.AddJsonFile("appsettings.Secrets.json", optional: true, reloadOnChange: false);
+builder.Configuration.AddEnvironmentVariables();
 
 // Configuração do banco de dados
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -111,3 +112,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }
