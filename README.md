@@ -186,3 +186,6 @@ As funcionalidades de cadastro e login incluem:
 - [ ] Testes de acesso e isolamento dos dados entre diferentes usuárias.
 - [ ] Implementação dos testes automatizados.
 - [ ] Publicação da API.
+## Publicação
+
+Consulte [o guia de publicação e validação](docs/Documentacao/publicacao.md). O link público será informado após o deploy validado.
