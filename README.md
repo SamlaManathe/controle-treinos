@@ -189,3 +189,9 @@ As funcionalidades de cadastro e login incluem:
 ## Publicação
 
 Consulte [o guia de publicação e validação](docs/Documentacao/publicacao.md). O link público será informado após o deploy validado.
+
+## API publicada
+
+Swagger: https://controle-treinos.onrender.com/swagger/index.html
+
+Hospedagem demonstrativa no Render Free. O banco SQLite utiliza armazenamento temporario.

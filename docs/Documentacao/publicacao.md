@@ -45,3 +45,11 @@ $rng.Dispose()
 Link público: pendente de publicação. Após validação, substituir esta linha e incluir a URL real no README (na mesma branch/PR, se a equipe aprovar). Não marcar a Task 18 como concluída antes dos testes reais.
 
 Referências: https://render.com/docs/docker ; https://render.com/docs/disks ; https://render.com/docs/configure-environment-variables
+
+## Resultado da publicacao
+
+URL: https://controle-treinos.onrender.com/swagger/index.html
+Cadastro: 201
+Login: 200
+Consulta autenticada do historico: executada sem erros.
+Banco de dados temporario no Render Free. Persistencia definitiva pendente.
