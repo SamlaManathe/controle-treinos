@@ -40,6 +40,30 @@ public class UsuariaService : IUsuariaService
             Email = email
         };
 
+        usuaria.Exercicios.AddRange(new List<Exercicio>
+        {
+            new Exercicio
+            {
+                Nome = "Supino",
+                GrupoMuscular = "Peito"
+            },
+            new Exercicio
+            {
+                Nome = "Remada",
+                GrupoMuscular = "Costas"
+            },
+            new Exercicio
+            {
+                Nome = "Agachamento",
+                GrupoMuscular = "Pernas"
+            },
+            new Exercicio
+            {
+                Nome = "Prancha",
+                GrupoMuscular = "Abdômen"
+            }
+        });
+
         usuaria.SenhaHash = _passwordHasher.HashPassword(usuaria, dados.Senha);
         await _usuariaRepository.AdicionarAsync(usuaria);
 
