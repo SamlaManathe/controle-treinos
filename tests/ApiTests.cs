@@ -27,6 +27,7 @@ public sealed class ApiTests : IDisposable
         Definir("Jwt__Key", Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
         Definir("Jwt__Issuer", "Testes");
         Definir("Jwt__Audience", "Testes");
+        Definir("Swagger__Enabled", "true");
         factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b.UseEnvironment("Testing"));
         client = factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
         using var scope = factory.Services.CreateScope();
@@ -68,6 +69,54 @@ public sealed class ApiTests : IDisposable
     private async Task<JsonElement> Treino(int id) => await Ler(await client.PostAsJsonAsync("/api/treinos", Plano(id)), HttpStatusCode.Created);
     private static int Serie(JsonElement treino) => Id(treino.GetProperty("series")[0]);
     private async Task<JsonElement> Sessao(int treinoId, object[] registros) => await Ler(await client.PostAsJsonAsync("/api/sessoes", new { treinoId, registros }), HttpStatusCode.Created);
+
+    [Fact]
+    public async Task SwaggerDocumentaOperacoesEExemplos()
+    {
+        var swagger = await Ler(await client.GetAsync("/swagger/v1/swagger.json"), HttpStatusCode.OK);
+        var rotas = swagger.GetProperty("paths");
+        var operacoes = rotas.EnumerateObject().SelectMany(rota => rota.Value.EnumerateObject());
+        Assert.NotEmpty(operacoes);
+        Assert.All(operacoes, operacao =>
+        {
+            var definicao = operacao.Value;
+            Assert.False(string.IsNullOrWhiteSpace(definicao.GetProperty("summary").GetString()));
+            Assert.False(string.IsNullOrWhiteSpace(definicao.GetProperty("description").GetString()));
+
+            if (operacao.Name is "post" or "put")
+            {
+                var corpo = definicao.GetProperty("requestBody").GetProperty("content").GetProperty("application/json");
+                Assert.True(corpo.TryGetProperty("example", out _) || corpo.TryGetProperty("examples", out _));
+            }
+
+            var respostas = definicao.GetProperty("responses");
+            if (respostas.TryGetProperty("200", out var sucesso) || respostas.TryGetProperty("201", out sucesso))
+            {
+                Assert.True(sucesso.GetProperty("content").GetProperty("application/json")
+                    .TryGetProperty("example", out _));
+            }
+        });
+
+        var cadastro = rotas.GetProperty("/api/Usuaria/cadastro").GetProperty("post");
+        var login = rotas.GetProperty("/api/Usuaria/login").GetProperty("post");
+        Assert.Empty(cadastro.GetProperty("security").EnumerateArray());
+        Assert.Empty(login.GetProperty("security").EnumerateArray());
+        Assert.True(swagger.GetProperty("security")[0].TryGetProperty("Bearer", out _));
+
+        var sessao = rotas.GetProperty("/api/sessoes").GetProperty("post");
+        var exemplosSessao = sessao.GetProperty("requestBody").GetProperty("content")
+            .GetProperty("application/json").GetProperty("examples");
+        Assert.Empty(exemplosSessao.GetProperty("paraPreencherDepois")
+            .GetProperty("value").GetProperty("registros").EnumerateArray());
+        Assert.NotEmpty(exemplosSessao.GetProperty("comExecucao")
+            .GetProperty("value").GetProperty("registros").EnumerateArray());
+
+        var historico = rotas.GetProperty("/api/historico").GetProperty("get");
+        var agrupamento = Assert.Single(historico.GetProperty("parameters").EnumerateArray(),
+            parametro => string.Equals(parametro.GetProperty("name").GetString(), "agrupamento", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal("mes", agrupamento.GetProperty("example").GetString());
+    }
+
 
     [Fact]
     public async Task CadastroLoginEProtecao()

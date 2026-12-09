@@ -24,6 +24,8 @@ public class ExerciciosController : ControllerBase
     }
 
     [HttpPost]
+    [EndpointSummary("Cadastrar exercício")]
+    [EndpointDescription("Adiciona um exercício ao catálogo da conta autenticada. O nome deve ter de 2 a 60 caracteres. Grupos aceitos: Peito, Costas, Pernas, Ombros, Braços, Abdômen e Outro.")]
     [ProducesResponseType(typeof(ExercicioRespostaDTO), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -53,6 +55,8 @@ public class ExerciciosController : ControllerBase
     }
 
         [HttpGet]
+        [EndpointSummary("Listar exercícios")]
+        [EndpointDescription("Retorna os exercícios da conta autenticada, incluindo os quatro exercícios iniciais quando criados no cadastro.")]
     [ProducesResponseType(typeof(List<ExercicioRespostaDTO>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<List<ExercicioRespostaDTO>>> Listar(
@@ -73,6 +77,8 @@ public class ExerciciosController : ControllerBase
     }
 
         [HttpGet("{id:int}")]
+        [EndpointSummary("Consultar exercício")]
+        [EndpointDescription("Retorna um exercício da conta autenticada pelo ID. Use um ID obtido na listagem de exercícios.")]
     [ProducesResponseType(typeof(ExercicioRespostaDTO), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -100,6 +106,8 @@ public class ExerciciosController : ControllerBase
     }
 
     [HttpGet("{id:int}/maior-carga")]
+    [EndpointSummary("Consultar maior carga do exercício")]
+    [EndpointDescription("Retorna a maior carga real de séries completas e a data da sessão. Em caso de empate, usa a sessão mais recente. Uma carga de 0 kg é válida. Retorna 404 quando o exercício está indisponível ou ainda não tem cargas registradas.")]
     [ProducesResponseType(typeof(MaiorCargaRespostaDTO), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
@@ -132,6 +140,8 @@ public class ExerciciosController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [EndpointSummary("Editar exercício")]
+    [EndpointDescription("Atualiza o nome e o grupo muscular de um exercício da conta autenticada. Aplica as mesmas regras do cadastro.")]
     [ProducesResponseType(typeof(ExercicioRespostaDTO), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -169,6 +179,8 @@ public class ExerciciosController : ControllerBase
     }
 
         [HttpDelete("{id:int}")]
+        [EndpointSummary("Excluir exercício")]
+        [EndpointDescription("Exclui um exercício da conta autenticada sem séries vinculadas. Retorna 409 quando o exercício está em uso. O sucesso retorna 204 sem corpo.")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

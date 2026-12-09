@@ -19,6 +19,11 @@ public class UsuariaController : ControllerBase
     }
     [AllowAnonymous]
     [HttpPost("cadastro")]
+    [EndpointSummary("Cadastrar conta")]
+    [EndpointDescription("Cria uma conta com quatro exercícios iniciais. Use um e-mail de teste único e uma senha de pelo menos oito caracteres.")]
+    [ProducesResponseType(typeof(UsuariaRespostaDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<UsuariaRespostaDto>> Cadastrar(CadastrarUsuariaDto dados)
     {
         try
@@ -34,6 +39,11 @@ public class UsuariaController : ControllerBase
     }
     [AllowAnonymous]
     [HttpPost("login")]
+    [EndpointSummary("Entrar e obter o token")]
+    [EndpointDescription("Use o e-mail e a senha da conta cadastrada. Copie o token retornado e informe-o em Authorize no Swagger para testar as rotas protegidas.")]
+    [ProducesResponseType(typeof(LoginRespostaDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<LoginRespostaDto>> Login(LoginDto dados)
     {
         try
