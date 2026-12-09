@@ -93,7 +93,13 @@ builder.Services.AddScoped<IUsuariaAutenticadaService, UsuariaAutenticadaService
 var app = builder.Build();
 
 // Configuração do pipeline HTTP
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsProduction())
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+}
+
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
     app.MapOpenApi();
     app.UseSwagger();
@@ -103,7 +109,9 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
+// Render termina TLS no proxy; evita redirecionamento em loop no container.
+if (!app.Configuration.GetValue<bool>("Hosting:BehindTlsProxy"))
+    app.UseHttpsRedirection();
 
 // Ativa a autenticação e a autorização das requisições
 app.UseAuthentication();
