@@ -1,5 +1,10 @@
 # Controle de Treinos de Academia 🏋🏻‍♀️
 
+![Status do Projeto](https://img.shields.io/badge/status-em%20desenvolvimento-brightgreen)
+![Linguagem](https://img.shields.io/badge/linguagem-C%23-blue)
+![Tecnologia](https://img.shields.io/badge/.NET-10.0-purple)
+![Banco de Dados](https://img.shields.io/badge/banco%20de%20dados-SQLite-blue)
+
 API REST desenvolvida com **C#, .NET 10 e Entity Framework Core**, que permite às usuárias organizar seus treinos de academia, registrar as sessões realizadas e acompanhar seu desempenho.
 
 ---
