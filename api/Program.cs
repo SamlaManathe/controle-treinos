@@ -6,6 +6,7 @@ using Microsoft.OpenApi;
 
 using api.Data;
 using api.Models;
+using api.OpenApi;
 using api.Repositories;
 using api.Repositories.Interfaces;
 using api.Services;
@@ -25,6 +26,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen(options =>
 {
+    options.OperationFilter<ExemplosSwaggerFilter>();
+
     options.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
     {
         Title = "Controle de Treinos de Academia",

@@ -24,6 +24,8 @@ public class TreinosController : ControllerBase
     }
 
     [HttpGet]
+    [EndpointSummary("Listar treinos ativos")]
+    [EndpointDescription("Lista os treinos ativos e suas séries atuais da conta autenticada.")]
     [ProducesResponseType(typeof(List<TreinoRespostaDTO>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<List<TreinoRespostaDTO>>> Listar(
@@ -44,6 +46,8 @@ public class TreinosController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [EndpointSummary("Consultar treino")]
+    [EndpointDescription("Retorna o treino ativo e as séries atuais. Os IDs das séries desta resposta são usados ao registrar uma sessão.")]
     [ProducesResponseType(typeof(TreinoRespostaDTO), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -71,6 +75,8 @@ public class TreinosController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [EndpointSummary("Editar treino")]
+    [EndpointDescription("Envia a ficha completa com o nome e as séries desejadas. Séries substituídas ficam inativas e os registros das sessões anteriores são preservados.")]
     [ProducesResponseType(typeof(TreinoRespostaDTO), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -108,6 +114,8 @@ public class TreinosController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [EndpointSummary("Desativar treino")]
+    [EndpointDescription("Desativa o treino para novos registros e preserva as sessões já realizadas. O sucesso retorna 204 sem corpo.")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -135,6 +143,8 @@ public class TreinosController : ControllerBase
     }
 
     [HttpPost]
+    [EndpointSummary("Cadastrar treino")]
+    [EndpointDescription("Cria a ficha com pelo menos uma série e exercícios da própria conta. Use ordens únicas, de 1 a 100 repetições alvo e carga sugerida maior ou igual a zero.")]
     [ProducesResponseType(typeof(TreinoRespostaDTO), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

@@ -24,6 +24,8 @@ public class SessoesController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [EndpointSummary("Consultar sessão")]
+    [EndpointDescription("Retorna a sessão da conta autenticada, a data em UTC e os registros de execução. O ID de um registro é diferente do ID da série planejada.")]
     [ProducesResponseType(typeof(SessaoRespostaDTO), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -52,6 +54,8 @@ public class SessoesController : ControllerBase
     }
 
     [HttpPost]
+    [EndpointSummary("Registrar sessão")]
+    [EndpointDescription("Abre uma sessão para um treino ativo da própria conta. Envie registros preenchidos ou uma lista vazia para registrar depois. Em cada série, informe carga e repetições juntas ou deixe ambas em branco.")]
     [ProducesResponseType(typeof(SessaoRespostaDTO), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -88,6 +92,8 @@ public class SessoesController : ControllerBase
     }
 
     [HttpPut("{sessaoId:int}/registros/{registroId:int}")]
+    [EndpointSummary("Atualizar registro de série")]
+    [EndpointDescription("Preenche, corrige ou limpa a execução de uma série. Use o ID da sessão e o ID do registro retornados pela API. Informe carga e repetições juntas ou envie ambos como null.")]
     [ProducesResponseType(typeof(RegistroSerieRespostaDTO), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -127,6 +133,10 @@ public class SessoesController : ControllerBase
     }
 
     [HttpGet]
+    [EndpointSummary("Listar sessões")]
+    [EndpointDescription("Retorna as sessões da conta autenticada da mais recente para a mais antiga, incluindo os registros de execução.")]
+    [ProducesResponseType(typeof(List<SessaoRespostaDTO>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Listar(CancellationToken cancellationToken)
     {
         try

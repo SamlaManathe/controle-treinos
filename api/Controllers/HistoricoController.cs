@@ -13,8 +13,8 @@ namespace api.Controllers;
 public class HistoricoController(HistoricoService service, IUsuariaAutenticadaService autenticada) : ControllerBase
 {
     [HttpGet]
-    [EndpointSummary("Consulta o histórico de sessões por semana ou mês")]
-    [EndpointDescription("Informe dataInicio e dataFim (ex.: 2026-12-01 e 2026-12-31) e agrupamento (semana ou mes).")]
+    [EndpointSummary("Consultar histórico por semana ou mês")]
+    [EndpointDescription("Informe o intervalo de datas e o agrupamento. A resposta inclui os períodos com sessões, a contagem de sessões e a maior carga de séries completas em cada período. A semana começa na segunda-feira.")]
     [ProducesResponseType(typeof(List<HistoricoRespostaDTO>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
